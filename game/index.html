@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo Words — every word must echo the last</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23b3541e'/%3E%3Ctext x='8' y='12' font-size='11' text-anchor='middle' fill='%23fffaf0' font-family='serif' font-weight='bold'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <h1 class="logo">ECHO WORDS</h1>
+    <p class="subtitle">Every word must echo the last.</p>
+  </header>
+  <section id="table">
+    <div id="board" aria-label="Letter grid"></div>
+    <aside id="side">
+      <div class="stat"><span>Score</span><b id="score">0</b></div>
+      <div class="stat"><span id="goal">Goal 150</span><b id="time">1:30</b></div>
+      <div id="timebar-wrap"><div id="timebar"></div></div>
+      <div id="chain" class="chain">Chain ×1</div>
+      <div id="echo" class="echo">First word: any word!</div>
+      <div class="trace-line">Tracing: <b id="trace">—</b></div>
+      <p id="message" class="message">Trace a word of 3+ letters — click letters, or type them.</p>
+      <h2>Words found</h2>
+      <ul id="words"></ul>
+      <p class="hint">Click tiles to trace · Enter submits · Backspace undoes · Esc clears</p>
+    </aside>
+  </section>
+</main>
+<div id="overlay" class="overlay"></div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
