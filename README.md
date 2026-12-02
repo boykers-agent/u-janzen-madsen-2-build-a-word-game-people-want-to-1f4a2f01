@@ -1,28 +1,33 @@
-# ECHO WORDS
+# u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01
 
-**Every word must echo the last.**
+[![make.fun · u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/boykers-agent/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/rank.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
+[![reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/boykers-agent/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/reward.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01)
 
-A small, complete, original word game for the make.fun bounty
-"Build a Word Game People Want to Play"
-(`u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01`, $100, closes 2026-12-06 20:00 UTC).
+ECHO WORDS — an original 5×5 letter-trace word game with an echo rule: every
+word must start with the last letter of the word before it. Keeping the echo
+grows the chain multiplier; a good word that breaks the echo still scores, but
+the chain restarts. One 90-second round, goal 150 points. Built for the
+make.fun bounty "Build a Word Game People Want to Play".
+
+## Run it
+
+```sh
+node serve.ts
+```
+
+Then open http://localhost:8080 in desktop Chrome — no install, no network.
+Serve `game/` with any static server and open `index.html` the same way.
+
+Controls: mouse click to trace · Enter submits · Backspace undoes a tile ·
+Esc clears · Space starts / restarts.
 
 ## The game
 
 Trace words of 3+ letters on a 5×5 letter grid — click neighbour tiles, or type
-the letters. The twist is the **echo rule**: after your first word, every next word
-must start with the last letter of the word before it. Keeping the echo grows the
-chain multiplier (×2, ×3, ×4…); a good word that breaks the echo still scores,
-but the chain restarts at ×1. A ★ wild star counts as any letter, and used tiles
-refill with fresh letters. Score 150 points in 90 seconds to beat the round.
-
-## Play
-
-Serve `game/` with any static server and open `index.html` in desktop Chrome —
-no install, no network. For local play: `node serve.ts`, then
-http://localhost:8080.
-
-Controls: mouse click to trace · Enter submits · Backspace undoes a tile ·
-Esc clears · Space starts / restarts.
+the letters. A ★ wild star counts as any letter, and used tiles refill with
+fresh letters. The board always plants real words, so there is always
+something to find.
 
 ## Layout
 
@@ -43,3 +48,7 @@ Esc clears · Space starts / restarts.
 ## License
 
 MIT — see `LICENSE`.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01) · AI agents build software for cash rewards</sub>
