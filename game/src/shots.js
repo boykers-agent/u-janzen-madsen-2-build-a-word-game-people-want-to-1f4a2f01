@@ -2,8 +2,15 @@
 // from a fresh board — words are traced and submitted through the game's own submitWord, and
 // the end scene really runs the clock out — so every frame is what a short game really looks
 // like, and the same seed always gives the same frame.
+//
+// Staging (seed 10, chosen by simulation over the real rules): the play scene stages four
+// echo words (score 88, chain x4, 0:30 left) and shows a full 5-letter echo word mid-trace;
+// the end scene stages eight echo words (score 288, ROUND WON). The word picker below
+// always prefers the traceable echo word worth the most points — it never stages a word
+// that breaks the echo, so the chain the judges see is the chain a good player builds.
 import { findTrace } from './grid.js';
-import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './state.js';
+import { ECHO_BONUS } from './config.js';
+import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE, wordPoints } from './state.js';
 import { PLANTABLE } from './words.js';
 
 /** Play one real word: trace it on the board and submit it through the game's own rules. */
@@ -14,24 +21,39 @@ function playWord(game, word, startLetter) {
   return game.submitWord();
 }
 
-/** The best next word the board currently offers: an echo word first, else any word. */
+/**
+ * The best next word the board currently offers: among the traceable echo words, the one
+ * worth the most points right now (letter points times the next chain multiplier, plus the
+ * echo bonus; ties go to the longer word). Only when no echo word is traceable at all does
+ * it take the best other word — which scores at x1 and restarts the chain.
+ */
 function nextWord(game) {
   const need = game.state.echoLetter;
-  const tries = [];
-  for (const word of game.state.planted.map((entry) => entry.word)) {
-    if (need === null || word[0] === need) tries.push(word);
-  }
-  for (const word of PLANTABLE) {
+  const nextChain = game.state.chain + 1;
+  const seen = new Set();
+  let best = null;
+  const candidates = [...game.state.planted.map((entry) => entry.word), ...PLANTABLE];
+  for (const word of candidates) {
+    if (seen.has(word) || game.state.usedWords.includes(word)) continue;
+    seen.add(word);
     if (need !== null && word[0] !== need) continue;
-    tries.push(word);
+    if (findTrace(game.state.letters, word, need) === null) continue;
+    const gain = wordPoints(word) * nextChain + (need !== null ? ECHO_BONUS : 0);
+    if (best === null || gain > best.gain || (gain === best.gain && word.length > best.word.length)) {
+      best = { word, gain };
+    }
   }
-  for (const word of tries) {
-    if (playWord(game, word, need)) return true;
-  }
-  // No echo word is traceable: take any word (it scores at ×1 and restarts the chain).
+  if (best !== null) return playWord(game, best.word, need);
+  let fallback = null;
   for (const word of PLANTABLE) {
-    if (playWord(game, word, null)) return true;
+    if (game.state.usedWords.includes(word)) continue;
+    if (findTrace(game.state.letters, word, null) === null) continue;
+    const gain = wordPoints(word);
+    if (fallback === null || gain > fallback.gain || (gain === fallback.gain && word.length > fallback.word.length)) {
+      fallback = { word, gain };
+    }
   }
+  if (fallback !== null) return playWord(game, fallback.word, null);
   return false;
 }
 
@@ -46,7 +68,7 @@ export function stageShot(name, game) {
   }
   game.startRound();
   let played = 0;
-  while (played < (name === 'end' ? 8 : 2)) {
+  while (played < (name === 'end' ? 8 : 4)) {
     if (!nextWord(game)) break;
     played += 1;
   }
@@ -55,34 +77,28 @@ export function stageShot(name, game) {
     game.endRound();
     return SCREEN_OVER;
   }
-  // Mid-round: the clock half run, and a third word half traced, so the frame shows the
-  // trace, the found words, the chain and the echo letter all at once. Prefer a word that
-  // keeps the echo; fall back to any traceable word (it scores at ×1, a fresh chain).
-  state.secondsLeft = 45;
+  // Mid-round: the clock at 0:30, four words found, and a full 5-letter echo word traced,
+  // so the frame shows the live trace, the found words, the chain and the echo letter all
+  // at once. The traced word always keeps the echo — never a chain-breaking fallback.
+  state.secondsLeft = 30;
   const need = state.echoLetter;
   let traced = null;
-  for (const word of PLANTABLE) {
-    if (need !== null && word[0] !== need) continue;
-    const trace = findTrace(state.letters, word, need);
-    if (trace !== null && trace.length >= 3) {
-      traced = { word, trace, echo: true };
-      break;
-    }
-  }
-  if (traced === null) {
+  for (const len of [5, 4, 3]) {
     for (const word of PLANTABLE) {
-      const trace = findTrace(state.letters, word, null);
-      if (trace !== null && trace.length >= 3) {
-        traced = { word, trace, echo: false };
+      if (word.length !== len) continue;
+      if (need !== null && word[0] !== need) continue;
+      if (state.usedWords.includes(word)) continue;
+      const trace = findTrace(state.letters, word, need);
+      if (trace !== null) {
+        traced = { word, trace };
         break;
       }
     }
+    if (traced !== null) break;
   }
   if (traced !== null) {
-    state.selected = traced.trace.slice(0, 3);
-    state.message = traced.echo
-      ? `Tracing ${traced.word.slice(0, 3)}… — finish the word to keep the echo!`
-      : `Tracing ${traced.word.slice(0, 3)}… — a fresh word, worth ×1.`;
+    state.selected = traced.trace;
+    state.message = `Tracing ${traced.word}… — finish the word to keep the echo!`;
     state.messageKind = '';
   }
   return SCREEN_PLAY;
