@@ -1,7 +1,7 @@
 // Boot and the one loop: input is read every frame, the clock ticks once a second, and the
 // renderer paints what is there. The game moves between three screens: title, play, over.
 //
-// ?seed=N fixes the board. ?shot=start|play|end (with &seed=N) stages that scene instead of
+// ?seed=N fixes the board. ?shot=start|play|mid|end (with &seed=N) stages that scene instead of
 // running the loop, paints it twice and sets window.__shotReady for a screenshot.
 import { createRandom } from './random.js';
 import { GOAL_SCORE } from './config.js';
